@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>高校受験 数学問題集</title>
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  :root{
+    --bg:#f6f4ee; --surface:#fffdf8; --surface2:#efece3; --ink:#1c1a15; --muted:#6b6659;
+    --line:#ddd6c6; --accent:#c0391b; --accent-ink:#fff; --teal:#0e6b5e; --ok:#177245; --ok-bg:#e2f2e7;
+    --ng:#b42318; --ng-bg:#fbe7e3; --warn-bg:#fdf3d7; --warn:#7a5b00; --radius:14px;
+    --shadow:0 1px 3px rgba(30,25,10,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14161a; --surface:#1e2126; --surface2:#262a31; --ink:#ece9e0; --muted:#a7a294;
+      --line:#3a3f47; --accent:#e0654a; --teal:#3cbfa9; --ok:#5ec98a; --ok-bg:#173325;
+      --ng:#ff9a8a; --ng-bg:#3d1d18; --warn-bg:#38300f; --warn:#f0cd6a; --shadow:none; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.65}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 64px}
+  h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(26px,5vw,38px);margin:6px 0 4px;letter-spacing:.02em}
+  .lead{color:var(--muted);margin:0 0 18px;font-size:15px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .panel h2{font-size:16px;margin:0 0 10px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;min-height:36px}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  label.flabel{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+  select,input[type="text"],input[type="password"],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+  select{max-width:100%}
+  textarea{width:100%;min-height:90px;resize:vertical}
+  .btn{border:none;border-radius:10px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+  .btn-main{background:var(--accent);color:var(--accent-ink);font-size:16px;padding:12px 26px}
+  .btn-sub{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+  .btn-teal{background:var(--teal);color:#fff}
+  .btn-sm{padding:6px 12px;font-size:13px;min-height:36px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .scorebar{position:sticky;top:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;box-shadow:var(--shadow);margin-bottom:16px}
+  .scorebar b{font-size:20px}
+  .scorebar .lbl{font-size:12px;color:var(--muted);display:block;line-height:1.2}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .card.graded-ok{border-color:var(--ok);border-width:2px}
+  .card.graded-ng{border-color:var(--ng);border-width:2px}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .badge{font-size:12px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+  .badge.pts{background:var(--warn-bg);color:var(--warn);border-color:transparent;font-weight:700}
+  .qnum{font-weight:800;font-size:15px;color:var(--accent)}
+  .qtext{font-size:17px;font-weight:600;white-space:pre-wrap;margin:6px 0 12px}
+  .subq{white-space:pre-wrap;font-size:15px;margin:8px 0}
+  .ansrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .ansrow input[type="text"]{flex:1;min-width:150px;font-size:17px}
+  .unit{color:var(--muted);font-size:14px}
+  .blankrow{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+  .blankrow label{font-size:14px;min-width:fit-content}
+  .blankrow input{flex:1;min-width:140px}
+  .verdict{font-weight:800;font-size:16px;margin:10px 0 4px;display:none}
+  .verdict.ok{color:var(--ok)} .verdict.ng{color:var(--ng)} .verdict.part{color:var(--warn)}
+  .explain{display:none;background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:14.5px;white-space:pre-wrap}
+  .explain .ans{font-weight:800}
+  details.memo,details.sharebox,details.aiset{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+  summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0;min-height:36px}
+  .memowrap{position:relative;margin-top:8px}
+  canvas.memo{width:100%;height:190px;display:block;background:
+    repeating-linear-gradient(to bottom,transparent 0 27px, color-mix(in srgb, var(--line) 55%, transparent) 27px 28px), var(--surface);
+    border:1.5px solid var(--line);border-radius:10px;touch-action:none;cursor:crosshair}
+  .overlay-svg{position:absolute;inset:0;width:100%;height:190px;pointer-events:none;opacity:.45;display:none}
+  .checklist{list-style:none;padding:0;margin:8px 0}
+  .checklist li{margin:6px 0}
+  .checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-height:36px;font-size:14.5px}
+  .checklist input[type="checkbox"]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--teal)}
+  .shareopts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0}
+  .shareopts label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:6px 4px;min-height:36px;font-size:14px}
+  .shareopts input[type="checkbox"]{width:19px;height:19px;accent-color:var(--teal)}
+  .note{font-size:13px;color:var(--muted)}
+  .warnbox{background:var(--warn-bg);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
+  .aifeedback{display:none;background:var(--ok-bg);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:14.5px;white-space:pre-wrap}
+  .tapbox{border:1.5px solid var(--line);border-radius:10px;background:var(--surface);margin:8px 0}
+  .tapbox svg{display:block;width:100%;height:auto}
+  .orderitem{background:var(--surface2);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14.5px}
+  .statusdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ng);vertical-align:middle;margin-right:6px}
+  .statusdot.on{background:var(--ok)}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:999px;font-size:14px;z-index:99;transition:transform .25s;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .final{display:none;text-align:center;padding:26px 16px}
+  .final .big{font-size:34px;font-weight:800}
+  footer{color:var(--muted);font-size:12.5px;margin-top:26px}
+  @media (max-width:520px){ .qtext{font-size:16px} .card{padding:14px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>高校受験 数学問題集</h1>
+  <p class="lead">中1〜中3の全範囲から、毎回ちがう問題をランダム生成。分野別でも、フリーミックスでも解ける。答えはすべて自分で入力する記述式（選択式なし）。</p>
+
+  <div class="panel">
+    <h2>出題設定</h2>
+    <div style="margin-bottom:12px">
+      <span class="flabel">学年</span>
+      <div class="chips" id="gradeChips">
+        <button class="chip" data-grade="all" aria-pressed="true">全学年</button>
+        <button class="chip" data-grade="1" aria-pressed="false">中1</button>
+        <button class="chip" data-grade="2" aria-pressed="false">中2</button>
+        <button class="chip" data-grade="3" aria-pressed="false">中3</button>
+      </div>
+    </div>
+    <div class="row" style="gap:14px;align-items:flex-end">
+      <div>
+        <label class="flabel" for="catSel">分野</label>
+        <select id="catSel">
+          <option value="free">フリーミックス（全分野）</option>
+          <option value="num">数と式</option>
+          <option value="eq">方程式</option>
+          <option value="func">関数</option>
+          <option value="geo">図形・証明</option>
+          <option value="const">作図</option>
+          <option value="prob">確率・資料</option>
+        </select>
+      </div>
+      <div>
+        <label class="flabel" for="cntSel">問題数</label>
+        <select id="cntSel"><option>5</option><option selected>10</option><option>15</option><option>20</option></select>
+      </div>
+      <button class="btn btn-main" id="startBtn">問題を出す</button>
+      <button class="btn btn-sub" id="regenBtn" style="display:none">別の問題に変える</button>
+    </div>
+    <p class="note" style="margin:10px 0 0">※ 押すたびに数値・条件が変わるので、同じ単元でも毎回新しい問題になります。入力の表記ゆれ対応：全角→半角変換、「x=5」と「5」の両方OK、分数は「3/4」でも小数でもOK。</p>
+  </div>
+
+  <div class="panel">
+    <h2 style="margin-bottom:6px">AI採点の使い方（証明の自由記述・作図の手書き用）</h2>
+    <p class="note" style="margin:0">標準の方法は<b>キー不要</b>です。各問題の「AIに採点してもらう」欄で ①採点用プロンプトをコピー → ②問題画像（手書きメモ入り）をダウンロード／共有 → ③普段ログインしているAIアプリ（Gemini・ChatGPT・Claudeなど）にプロンプトと画像を送る → ④AIが出した得点を、このページの入力欄に手入力するとスコアに反映されます。オフライン時やAIを使わない場合は、模範解答＋チェックリストの自己採点に切り替わります。AI採点は目安で、誤判定があり得ます。</p>
+    <p class="note" style="margin:8px 0 0"><span class="statusdot" id="netDot"></span><span id="netLabel">接続状態を確認中…</span></p>
+    <details class="aiset">
+      <summary>上級者向け（任意）：APIキーでページ内AI採点</summary>
+      <p class="note">自分のAPIキーを貼ると、ページ内の「AI採点（API）」ボタンで直接採点できます。<b>キーはこの端末のこの画面内（メモリ）だけに保持され、HTMLファイル・共有画像・コピー用テキストには絶対に含まれません。</b>再読み込みで消えます。</p>
+      <div class="row" style="gap:12px;align-items:flex-end">
+        <div>
+          <label class="flabel" for="aiProv">プロバイダ</label>
+          <select id="aiProv"><option value="gemini">Google AI Studio（Gemini）</option><option value="openrouter">OpenRouter</option></select>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <label class="flabel" for="aiModel">モデル名</label>
+          <input type="text" id="aiModel" value="gemini-2.0-flash" style="width:100%">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label class="flabel" for="aiKey">APIキー（自分のキー）</label>
+        <input type="password" id="aiKey" placeholder="ここにキーを貼る" style="width:100%" autocomplete="off">
+      </div>
+      <div style="margin-top:10px">
+        <label class="flabel" for="aiProxy">AI採点プロキシのエンドポイントURL（推奨方式・任意）</label>
+        <input type="text" id="aiProxy" placeholder="例：https://your-proxy.example.com/grade" style="width:100%" autocomplete="off">
+        <p class="note" style="margin-top:4px">公開サイト版では、APIキーをページに埋め込まず、キーを保持するサーバー側プロキシ経由でAI採点する設計です。ここにプロキシのURLを設定すると、ページ内AI採点はキーなしでプロキシへ送られます（プロキシ側でキーを管理）。未設定の場合は、キー不要方式（プロンプトのコピー＋画像送信）とオフライン採点にフォールバックします。このURL設定も端末の画面内だけに保持され、共有物には含まれません。</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="scorebar" id="scorebar" style="display:none">
+    <div><span class="lbl">得点</span><b id="sbScore">0</b><span class="unit"> / <span id="sbMax">0</span>点</span></div>
+    <div><span class="lbl">正解</span><b id="sbCorrect">0</b><span class="unit"> / <span id="sbTotal">0</span>問</span></div>
+    <div><span class="lbl">正答率</span><b id="sbRate">—</b></div>
+    <div><span class="lbl">経過時間</span><b id="sbTime">0:00</b></div>
+    <button class="btn btn-teal" id="gradeAllBtn" style="margin-left:auto">まとめて採点する</button>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="panel final" id="finalBox">
+    <div class="big" id="finalScore"></div>
+    <p id="finalMsg" style="margin:6px 0 14px"></p>
+    <button class="btn btn-main" id="againBtn">新しい問題に挑戦</button>
+  </div>
+
+  <footer>証明・作図の実技部分は自動採点を偽らず、模範解答／模範図＋チェックリストの自己採点（部分点）またはAI採点（目安）で評価します。オフライン時は穴埋め・並び替え・タップ位置指定で自動採点できる形の問題が出ます。</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ ユーティリティ ============ */
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+function fmt(n){return (n<0?"−"+Math.abs(n):""+n);}
+function sgn(n){return n<0?"− "+Math.abs(n):"+ "+n;}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},2400);}
+
+/* ============ 表記ゆれ吸収 ============ */
+function normStr(s){
+  if(s==null)return "";
+  s=String(s).normalize('NFKC');
+  s=s.replace(/[−－―ー]/g,"-").replace(/＋/g,"+").replace(/＝/g,"=").replace(/×/g,"x").replace(/・/g,"")
+       .replace(/[。、．,，]/g,"").replace(/\s+/g,"").replace(/°/g,"").replace(/度/g,"")
+       .replace(/∠/g,"").replace(/△/g,"").replace(/角/g,"").replace(/辺/g,"")
+       .toLowerCase();
+  return s;
+}
+function parseNum(s){
+  if(s==null)return null;
+  var t=String(s).normalize('NFKC').trim()
+    .replace(/[−－―ー]/g,"-").replace(/＋/g,"+").replace(/＝/g,"=")
+    .replace(/^(x|y|a|b|答え|こたえ)\s*=\s*/i,"").replace(/\s+/g,"")
+    .replace(/(cm|mm|m|個|人|回|点|枚|円|度|°)$/,"");
+  if(t==="")return null;
+  var m=t.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+  if(m){var d=parseFloat(m[2]);if(d===0)return null;return parseFloat(m[1])/d;}
+  if(/^-?\d+(?:\.\d+)?$/.test(t))return parseFloat(t);
+  return null;
+}
+function gradeValue(user, prob){
+  // prob: {numeric: number|null, accept:[strings]}
+  var pn=parseNum(user);
+  if(prob.numeric!=null && pn!=null){ return Math.abs(pn-prob.numeric)<0.011; }
+  var u=normStr(user); if(u==="")return false;
+  var acc=prob.accept||[];
+  for(var i=0;i<acc.length;i++){ if(u===normStr(acc[i]))return true; }
+  if(prob.numeric!=null){
+    // 分数表記 a/b を文字列でも比較
+    if(u===normStr(String(prob.numeric)))return true;
+  }
+  return false;
+}
+function gradeBlank(user, blank){
+  var u=normStr(user); if(u==="")return false;
+  if(blank.keywords){
+    for(var g=0;g<blank.keywords.length;g++){
+      var grp=blank.keywords[g], hit=false;
+      for(var k=0;k<grp.length;k++){ if(u.indexOf(normStr(grp[k]))>=0){hit=true;break;} }
+      if(!hit)return false;
+    }
+    return true;
+  }
+  return gradeValue(user, blank);
+}
+
+/* ============ 問題ジェネレータ ============ */
+function P(o){ o.points=10; return o; }
+
+function g_seifu(){
+  var a=ri(-12,12), b=ri(-15,15); if(a===0)a=3; if(b===0)b=-4;
+  var op=pick(['+','-']); var ans=op==='+'?a+b:a-b;
+  return P({grade:1,cat:'num',catName:'数と式',unit:'正負の数',type:'input',
+    q:'次の計算をせよ。\n（'+fmt(a)+'）'+(op==='+'?'＋':'－')+'（'+fmt(b)+'）',
+    numeric:ans, accept:[String(ans)], exp:'正負の数の'+(op==='+'?'加法':'減法')+'。答えは '+ans+' 。符号に注意。'});
+}
+function g_moji(){
+  var a=ri(2,9), b=ri(2,9), s=pick([1,-1]); var ans=s>0?a+b:a-b; if(ans===0)ans=2;
+  return P({grade:1,cat:'num',catName:'数と式',unit:'文字式',type:'input',
+    q:'次の式を簡単にせよ。\n'+a+'x '+(s>0?'+':'−')+' '+b+'x',
+    accept:[ans+'x', ans+' x'], numeric:null, answerDisp:ans+'x',
+    exp:'同類項をまとめる。係数は '+a+(s>0?'+':'−')+b+' ＝ '+ans+' なので '+ans+'x 。'});
+}
+function g_shiki(){
+  var a=ri(2,8), b=ri(2,6), c=ri(2,9); var ans=a*b;
+  return P({grade:2,cat:'num',catName:'数と式',unit:'式の計算',type:'input',
+    q:'次の計算をせよ。 '+a+'x × '+b+'x\n答えの式の係数（数字の部分）を答えよ。',
+    numeric:ans, accept:[String(ans)], exp:'係数どうしをかける：'+a+'×'+b+'＝'+ans+'。式全体は '+ans+'x² 。'});
+}
+function g_tenkai(){
+  var a=ri(1,9), b=ri(1,9), s1=pick([1,-1]), s2=pick([1,-1]);
+  var B=s1*a+s2*b, C=s1*a*s2*b;
+  return P({grade:3,cat:'num',catName:'数と式',unit:'展開',type:'input',
+    q:'次の式を展開したとき、x の係数を答えよ。\n(x '+sgn(s1*a)+' )( x '+sgn(s2*b)+' )',
+    numeric:B, accept:[String(B)], exp:'(x+a)(x+b)＝x²+(a+b)x+ab。xの係数は ('+fmt(s1*a)+')+('+fmt(s2*b)+') ＝ '+B+' 。定数項は '+C+' 。'});
+}
+function g_insu(){
+  var a=ri(1,8), b=ri(1,8); var B=a+b, C=a*b;
+  return P({grade:3,cat:'num',catName:'数と式',unit:'因数分解',type:'input',
+    q:'x² + '+B+'x + '+C+' を因数分解したとき、2つの定数のうち大きい方を答えよ。',
+    numeric:Math.max(a,b), accept:[String(Math.max(a,b))],
+    exp:'たして '+B+'、かけて '+C+' になる2数は '+a+' と '+b+'。(x+'+a+')(x+'+b+') と因数分解できる。'});
+}
+function g_sqrt(){
+  var r=pick([2,3,5,6,7]); var k=ri(2,5); var n=r*k*k;
+  return P({grade:3,cat:'num',catName:'数と式',unit:'平方根',type:'input',
+    q:'√'+n+' ＝ a√b の形に変形したとき、a を答えよ。',
+    numeric:k, accept:[String(k)], exp:'√'+n+' ＝ √('+ (k*k) +'×'+r+') ＝ '+k+'√'+r+' 。よって a＝'+k+' 。'});
+}
+function g_hotei(){
+  var x=ri(-8,9); if(x===0)x=4; var a=ri(2,7)*pick([1,-1]); var b=ri(-10,10);
+  var c=a*x+b;
+  return P({grade:1,cat:'eq',catName:'方程式',unit:'一次方程式',type:'input',
+    q:'次の方程式を解け。\n'+a+'x '+sgn(b)+' ＝ '+c,
+    numeric:x, accept:['x='+x, String(x)], exp:'移項すると '+a+'x ＝ '+(c-b)+' 。両辺を '+a+' で割って x ＝ '+x+' 。'});
+}
+function g_renritsu(){
+  var x=ri(-6,8), y=ri(-6,8); if(x===0)x=2; if(y===0)y=-3;
+  var a=ri(1,5), b=ri(1,5), c=ri(1,5), d=ri(1,5)*pick([1,-1]);
+  if(a*d-b*c===0){d=d+1;}
+  var e=a*x+b*y, f=c*x+d*y;
+  return P({grade:2,cat:'eq',catName:'方程式',unit:'連立方程式',type:'input',
+    q:'次の連立方程式を解け。x の値を答えよ。\n'+a+'x + '+b+'y ＝ '+e+'\n'+c+'x '+(d<0?'−':'+')+' '+Math.abs(d)+'y ＝ '+f,
+    numeric:x, accept:['x='+x,String(x)], exp:'加減法または代入法で解くと x＝'+x+'、y＝'+y+' 。'});
+}
+function g_niji(){
+  var r1=ri(-7,7), r2=ri(-7,7); if(r1===r2)r2=r1+2; if(r1>r2){var t=r1;r1=r2;r2=t;}
+  var B=-(r1+r2), C=r1*r2;
+  return P({grade:3,cat:'eq',catName:'方程式',unit:'二次方程式',type:'input',
+    q:'次の二次方程式を解け。小さい方の解を答えよ。\nx² '+sgn(B)+'x '+sgn(C)+' ＝ 0',
+    numeric:r1, accept:[String(r1),'x='+r1], exp:'因数分解すると (x'+sgn(-r1)+')(x'+sgn(-r2)+')＝0 。解は x＝'+r1+' , '+r2+' 。小さい方は '+r1+' 。'});
+}
+function g_hirei(){
+  var a=ri(2,6)*pick([1,-1]); var x=ri(2,9); var y=a*x;
+  return P({grade:1,cat:'func',catName:'関数',unit:'比例',type:'input',
+    q:'y は x に比例し、y ＝ '+a+'x と表される。x ＝ '+x+' のときの y の値を答えよ。',
+    numeric:y, accept:[String(y),'y='+y], exp:'x＝'+x+' を代入： y＝'+a+'×'+x+'＝'+y+' 。'});
+}
+function g_ichiji(){
+  var a=ri(1,5)*pick([1,-1]); var b=ri(-8,8); var x=ri(-5,6); var y=a*x+b;
+  return P({grade:2,cat:'func',catName:'関数',unit:'一次関数',type:'input',
+    q:'一次関数 y ＝ '+a+'x '+sgn(b)+' について、x ＝ '+x+' のときの y の値を答えよ。',
+    numeric:y, accept:[String(y)], exp:'代入すると y＝'+a+'×('+x+')+('+b+')＝'+y+' 。'});
+}
+function g_nijikansu(){
+  var a=pick([1,2,3,-1,-2]); var x=ri(2,6)*pick([1,-1]); var y=a*x*x;
+  return P({grade:3,cat:'func',catName:'関数',unit:'二次関数',type:'input',
+    q:'関数 y ＝ '+a+'x² について、x ＝ '+x+' のときの y の値を答えよ。',
+    numeric:y, accept:[String(y)], exp:'y＝'+a+'×('+x+')²＝'+a+'×'+(x*x)+'＝'+y+' 。'});
+}
+function g_kaku(){
+  var a=ri(25,75); var ans=180-a-ri(20,50); if(ans<15)ans=40;
+  var b=180-a-ans;
+  return P({grade:1,cat:'geo',catName:'図形',unit:'平面図形・角度',type:'input',
+    q:'三角形ABCの3つの内角のうち、2つが '+a+'° と '+b+'° である。残りの1つの内角の大きさを答えよ（数値のみ）。',
+    numeric:ans, accept:[String(ans),ans+'°'], exp:'三角形の内角の和は180°。180−'+a+'−'+b+'＝'+ans+'° 。'});
+}
+function g_soji(){
+  var k=ri(2,4); var len=ri(3,9); var ans=len*k;
+  return P({grade:3,cat:'geo',catName:'図形',unit:'相似',type:'input',
+    q:'△ABC ∽ △DEF で、相似比は 1 : '+k+' である。AB ＝ '+len+'cm に対応する辺 DE の長さを答えよ（数値のみ、単位cm）。',
+    numeric:ans, accept:[String(ans),ans+'cm'], exp:'対応する辺の比も 1:'+k+' 。DE＝'+len+'×'+k+'＝'+ans+'cm 。'});
+}
+function g_sanpei(){
+  var pairs=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15]]; var pr=pick(pairs);
+  var m=ri(1,3); var A=pr[0]*m,B=pr[1]*m,C=pr[2]*m;
+  return P({grade:3,cat:'geo',catName:'図形',unit:'三平方の定理',type:'input',
+    q:'直角三角形で、直角をはさむ2辺が '+A+'cm と '+B+'cm である。斜辺の長さを答えよ（数値のみ、単位cm）。',
+    numeric:C, accept:[String(C)], exp:'三平方の定理：斜辺²＝'+A+'²＋'+B+'²＝'+(C*C)+' 。斜辺＝'+C+'cm 。'});
+}
+function g_en(){
+  var r=ri(2,9); var ratio=pick([2,3,4,6]); var arc=ri(2,5); var center=arc*ratio;
+  return P({grade:3,cat:'geo',catName:'図形',unit:'円',type:'input',
+    q:'円Oで、弧ABに対する円周角が '+arc*10+'° である。この弧に対する中心角の大きさを答えよ（数値のみ）。',
+    numeric:arc*20, accept:[String(arc*20)], exp:'中心角は円周角の2倍：'+(arc*10)+'×2＝'+(arc*20)+'° 。（半径 '+r+'cm は不要な情報）'});
+}
+function g_kakuritsu(){
+  var n=pick([6,6,8,10]); var target=ri(1,n);
+  var g=gcd(1,n);
+  return P({grade:2,cat:'prob',catName:'確率・資料',unit:'確率',type:'input',
+    q:'1から '+n+' までの数が1つずつ書かれた '+n+' 枚のカードから1枚引く。'+target+' のカードが出る確率を答えよ。（分数は 1/'+n+' のように入力）',
+    numeric:1/n, accept:['1/'+n], exp:'全部で '+n+' 通り、'+target+' は1通り。確率は 1/'+n+' 。'});
+}
+function g_shiryo(){
+  var vals=[]; var sum=0; for(var i=0;i<5;i++){var v=ri(2,20)*5; vals.push(v); sum+=v;}
+  var mean=sum/5;
+  return P({grade:1,cat:'prob',catName:'確率・資料',unit:'資料の整理',type:'input',
+    q:'5人のテストの点数は '+vals.join('，')+' 点である。平均点を答えよ。',
+    numeric:mean, accept:[String(mean)], exp:'合計は '+sum+' 点。平均＝'+sum+'÷5＝'+mean+' 点。'});
+}
+
+/* --- 証明：穴埋め（テキスト入力で自動採点） --- */
+function g_proofFill(){
+  var sides=[[3,4,5],[5,5,6],[4,6,7],[5,7,8]]; var s=pick(sides);
+  // 対応の聞き方を毎回変える（同じ答えの繰り返しを防ぐ）
+  var pairs=[
+    {side:'BC',sideAns:'EF',ang:'A',angAns:'D'},
+    {side:'CA',sideAns:'FD',ang:'B',angAns:'E'},
+    {side:'AB',sideAns:'DE',ang:'C',angAns:'F'},
+    {side:'EF',sideAns:'BC',ang:'D',angAns:'A'},
+    {side:'FD',sideAns:'CA',ang:'E',angAns:'B'},
+    {side:'DE',sideAns:'AB',ang:'F',angAns:'C'}
+  ];
+  var pr=pick(pairs);
+  var cond=pick([
+    {disp:'3組の辺', kw:[['3組','三組','3辺','三辺']], label:'（3）合同条件は「○○がそれぞれ等しい」（○○に入る言葉）'},
+    {disp:'3組の辺', kw:[['3組','三組','3辺','三辺']], label:'（3）この合同に使える条件は「○○がそれぞれ等しい」（○○に入る言葉）'}
+  ]);
+  return P({grade:2,cat:'geo',catName:'図形・証明',unit:'三角形の合同（穴埋め）',type:'blanks',
+    q:'△ABC と △DEF において、AB＝DE＝'+s[0]+'cm、BC＝EF＝'+s[1]+'cm、CA＝FD＝'+s[2]+'cm で、△ABC ≡ △DEF である。次の空欄を埋めよ。',
+    blanks:[
+      {label:'（1）辺'+pr.side+'に対応する辺は', disp:pr.sideAns, accept:[pr.sideAns], numeric:null},
+      {label:'（2）∠'+pr.ang+'に対応する角は（アルファベット1文字）', disp:pr.angAns, accept:[pr.angAns,'∠'+pr.angAns], numeric:null},
+      {label:cond.label, disp:cond.disp, keywords:cond.kw, numeric:null}
+    ],
+    exp:'対応する頂点は A↔D、B↔E、C↔F の順に対応する。3組の辺がそれぞれ等しいので △ABC≡△DEF。'});
+}
+function g_proofFill2(){
+  var ang=ri(30,70);
+  return P({grade:2,cat:'geo',catName:'図形・証明',unit:'平行線と角（穴埋め）',type:'blanks',
+    q:'2直線 l // m を直線が横切り、l との交点をA、m との交点をBとする。∠PAB＝'+ang+'° のとき次を答えよ。',
+    blanks:[
+      {label:'（1）∠PAB の錯角の大きさ（°）', disp:String(ang), numeric:ang, accept:[String(ang)]},
+      {label:'（2）∠PAB の同位角の大きさ（°）', disp:String(ang), numeric:ang, accept:[String(ang)]},
+      {label:'（3）∠PAB と隣り合う内側の角（同旁内角）の大きさ（°）', disp:String(180-ang), numeric:180-ang, accept:[String(180-ang)]}
+    ],
+    exp:'平行線では錯角・同位角が等しく、同旁内角の和は180°。'});
+}
+/* --- 証明：手順の並び替え（自動採点） --- */
+function g_proofOrder(){
+  var steps=[
+    '仮定より AB＝DE、AC＝DF である',
+    'その間の角について、仮定より ∠A＝∠D であることを確かめる',
+    '2組の辺とその間の角がそれぞれ等しい',
+    'よって △ABC ≡ △DEF である'
+  ];
+  var order=[0,1,2,3]; var disp=shuffle([0,1,2,3]);
+  return P({grade:2,cat:'geo',catName:'図形・証明',unit:'証明の手順（並び替え）',type:'order',
+    q:'三角形の合同の証明の手順を、正しい順番に並び替えよ。下の入力欄に、記号を順番どおりに続けて入力すること（例：BADC）。',
+    steps:steps, displayOrder:disp, correctOrder:order,
+    exp:'証明は「仮定の確認 → 共通・等しい角の確認 → 合同条件 → 結論」の順に書くのが基本。'});
+}
+/* --- 証明：自由記述（自己採点／AI採点） --- */
+function g_proofFree(){
+  var sc=pick([
+    {q:'AB＝AD、CB＝CD のとき、△ABC ≡ △ADC であることを証明せよ。',
+     model:'△ABC と △ADC において、仮定より AB＝AD …①、CB＝CD …②。共通な辺だから AC＝AC …③。①②③より、3組の辺がそれぞれ等しいので △ABC ≡ △ADC。'},
+    {q:'平行四辺形ABCDで、対角線ACを引く。AB＝CD、AD＝CB のとき △ABC ≡ △CDA であることを証明せよ。',
+     model:'△ABC と △CDA において、仮定より AB＝CD …①、AD＝CB …②。共通な辺だから AC＝CA …③。①②③より、3組の辺がそれぞれ等しいので △ABC ≡ △CDA。'},
+    {q:'∠XOY の二等分線上の点Pから、OX、OYに垂線PA、PBを引いた。PA＝PB であることを証明せよ（△OAP≡△OBPを示す）。',
+     model:'△OAP と △OBP において、OPは∠XOYの二等分線だから ∠AOP＝∠BOP …①。PA⊥OX、PB⊥OY より ∠OAP＝∠OBP＝90° …②。共通な辺だから OP＝OP …③。①②③より、直角三角形の斜辺と1つの鋭角がそれぞれ等しいので △OAP≡△OBP。対応する辺は等しいので PA＝PB。'}
+  ]);
+  return P({grade:2,cat:'geo',catName:'図形・証明',unit:'証明（自由記述）',type:'free', freeKind:'proof',
+    q:sc.q, model:sc.model,
+    rubric:['「△○○と△○○において」と、比べる2つの三角形を書けた','仮定から分かる等しい辺・角に番号（①②…）を付けて書けた','共通な辺・対頂角・平行線の性質など、残りの根拠を書けた','合同条件を正しく書けた','結論（合同であること／示したいこと）まで書けた'],
+    exp:'模範解答：\n'+sc.model});
+}
+/* --- 作図：穴埋め --- */
+function g_constFill(){
+  return P({grade:1,cat:'const',catName:'作図',unit:'作図の性質（穴埋め）',type:'blanks',
+    q:'線分ABの垂直二等分線の作図について、空欄を埋めよ。',
+    blanks:[
+      {label:'（1）コンパスの針を置く2点は A と（　）', disp:'B', accept:['B'], numeric:null},
+      {label:'（2）2つの交点を結んだ直線は、線分ABを（　）等分する（漢字1文字）', disp:'二', accept:['二','2','に'], numeric:null},
+      {label:'（3）その直線と線分ABの交点は AB の（　）点（漢字2文字）', disp:'中点', accept:['中点'], numeric:null}
+    ],
+    exp:'A、Bを中心に等しい半径で円を描き、交点を結ぶと垂直二等分線になる。その直線はABの中点を通り、ABに垂直である。'});
+}
+/* --- 作図：手順の並び替え --- */
+function g_constOrder(){
+  var steps=[
+    'Aを中心に円の一部（弧）を描く',
+    'Bを中心に、同じ半径で弧を描く',
+    '2つの弧の交点どうしを直線で結ぶ',
+    'その直線が線分ABの垂直二等分線である'
+  ];
+  return P({grade:1,cat:'const',catName:'作図',unit:'作図の手順（並び替え）',type:'order',
+    q:'線分ABの垂直二等分線の作図手順を、正しい順番に並び替えよ。入力欄に記号を順番どおりに続けて入力すること（例：BADC）。',
+    steps:steps, displayOrder:shuffle([0,1,2,3]), correctOrder:[0,1,2,3],
+    exp:'コンパスの幅を変えずに両端から弧を描き、交点を結ぶのが垂直二等分線の作図。'});
+}
+/* --- 作図：タップ位置指定（自動採点） --- */
+function g_constTap(){
+  var variant=pick(['mid','center']);
+  if(variant==='mid'){
+    return P({grade:1,cat:'const',catName:'作図',unit:'作図（位置指定）',type:'tap',
+      q:'線分ABの中点を、図の上でタップ／クリックして答えよ。（許容範囲内で自動採点します）',
+      tap:{ax:50,ay:70,bx:250,by:70,cx:150,cy:70,tol:22,labelA:'A',labelB:'B',extra:''},
+      exp:'中点は A と B から等しい距離にある点。AB のちょうど真ん中が中点。'});
+  }
+  return P({grade:3,cat:'const',catName:'作図',unit:'作図（位置指定）',type:'tap',
+    q:'線分ABを直径とする円の中心を、図の上でタップ／クリックして答えよ。（許容範囲内で自動採点します）',
+    tap:{ax:50,ay:70,bx:250,by:70,cx:150,cy:70,tol:22,labelA:'A',labelB:'B',extra:'circle'},
+    exp:'直径の両端から等しい距離にある点＝直径の中点が円の中心。'});
+}
+/* --- 作図：手書き実技（自己採点／AI採点） --- */
+function g_constFree(){
+  var sc=pick([
+    {q:'下の手書きメモ欄に、線分ABの垂直二等分線の作図のしかたを描け（コンパスの弧も残すこと）。※このページでは図の代わりに「作図の流れが分かるスケッチ」でよい。',
+     model:'A、Bを中心に同じ半径で弧を描き、2つの交点P、Qを結んだ直線PQが垂直二等分線。',
+     overlay:'<line x1="150" y1="10" x2="150" y2="180" stroke="#c0391b" stroke-width="2.5"/><circle cx="80" cy="95" r="85" fill="none" stroke="#0e6b5e" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="220" cy="95" r="85" fill="none" stroke="#0e6b5e" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="40" y1="95" x2="260" y2="95" stroke="#888" stroke-width="2"/>'},
+    {q:'下の手書きメモ欄に、∠AOBの二等分線の作図のしかたを描け（コンパスの弧も残すこと）。※「作図の流れが分かるスケッチ」でよい。',
+     model:'Oを中心に弧を描いて2辺との交点P、Qを取り、P、Qを中心に同じ半径で弧を描き、交点RとOを結んだ半直線ORが角の二等分線。',
+     overlay:'<line x1="30" y1="170" x2="270" y2="170" stroke="#888" stroke-width="2"/><line x1="30" y1="170" x2="230" y2="40" stroke="#888" stroke-width="2"/><line x1="30" y1="170" x2="215" y2="105" stroke="#c0391b" stroke-width="2.5"/><path d="M 110 170 A 80 80 0 0 0 95 118" fill="none" stroke="#0e6b5e" stroke-width="1.5" stroke-dasharray="5 4"/>'}
+  ]);
+  return P({grade:1,cat:'const',catName:'作図',unit:'作図（手書き実技）',type:'free', freeKind:'const',
+    q:sc.q, model:sc.model, overlay:sc.overlay,
+    rubric:['コンパスの中心になる点が正しく示せた','同じ半径で弧を描くことが示せた','交点を結ぶ直線（半直線）が引けた','作図に使った弧・線が消さずに残っている'],
+    exp:'模範（お手本）：\n'+sc.model+'\n※「模範図を重ねる」ボタンで、手書きの上に半透明のお手本を表示して比べられます。'});
+}
+
+var GENERATORS=[
+  g_seifu,g_moji,g_shiki,g_tenkai,g_insu,g_sqrt,
+  g_hotei,g_renritsu,g_niji,
+  g_hirei,g_ichiji,g_nijikansu,
+  g_kaku,g_soji,g_sanpei,g_en,g_proofFill,g_proofFill2,g_proofOrder,g_proofFree,
+  g_constFill,g_constOrder,g_constTap,g_constFree,
+  g_kakuritsu,g_shiryo
+];
+var GEN_BY_CAT={
+  num:[g_seifu,g_moji,g_shiki,g_tenkai,g_insu,g_sqrt],
+  eq:[g_hotei,g_renritsu,g_niji],
+  func:[g_hirei,g_ichiji,g_nijikansu],
+  geo:[g_kaku,g_soji,g_sanpei,g_en,g_proofFill,g_proofFill2,g_proofOrder,g_proofFree],
+  const:[g_constFill,g_constOrder,g_constTap,g_constFree],
+  prob:[g_kakuritsu,g_shiryo]
+};
+</script>
+<script>
+"use strict";
+/* ============ 状態 ============ */
+var problems=[]; var startTime=null; var timerId=null;
+var selectedGrade='all';
+var memoState={}; // idx -> {has:boolean}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+/* ============ 出題 ============ */
+function generateSet(){
+var cat=document.getElementById('catSel').value;
+var cnt=parseInt(document.getElementById('cntSel').value,10);
+var pool = cat==='free'? GENERATORS.slice(): (GEN_BY_CAT[cat]||GENERATORS).slice();
+// 作図・証明の実技（free）は各セットに最大2問まで
+var out=[], freeCount=0, guard=0, usedGens={}, usedSigs={};
+while(out.length<cnt && guard<600){
+guard++;
+var unused=pool.filter(function(g){return !usedGens[g.name];});
+var gen=pick(unused.length?unused:pool);
+var p=gen();
+var sig=p.unit+'|'+p.type+'|'+(p.numeric!=null?p.numeric:(p.answerDisp||''));
+if(unused.length && usedSigs[sig]) continue;
+usedGens[gen.name]=true; usedSigs[sig]=true;
+if(selectedGrade!=='all' && String(p.grade)!==selectedGrade){
+// 学年フィルタ：その学年の問題が出るまで引き直し（ただし作図free等は学年を問わない場合があるため上限つき）
+if(guard<300) continue;
+}
+if(p.type==='free'){ if(freeCount>=2) continue; freeCount++;}
+p.earned=null; p.graded=false; p.source='';
+out.push(p);
+}
+problems=out; memoState={};
+renderQuiz();
+document.getElementById('scorebar').style.display='flex';
+document.getElementById('regenBtn').style.display='';
+document.getElementById('finalBox').style.display='none';
+document.getElementById('sbMax').textContent=problems.reduce(function(s,p){return s+p.points;},0);
+document.getElementById('sbTotal').textContent=problems.length;
+startTime=Date.now();
+clearInterval(timerId);
+timerId=setInterval(function(){
+var sec=Math.floor((Date.now()-startTime)/1000);
+document.getElementById('sbTime').textContent=Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2);
+},500);
+updateScore();
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ============ 描画 ============ */
+function renderQuiz(){
+var box=document.getElementById('quiz'); box.innerHTML='';
+problems.forEach(function(p,idx){
+var card=document.createElement('div'); card.className='card'; card.id='card'+idx;
+var h='<div class="badges"><span class="badge">中'+p.grade+'</span><span class="badge">'+esc(p.catName)+'</span><span class="badge">'+esc(p.unit)+'</span><span class="badge pts">'+p.points+'点</span></div>';
+h+='<div><span class="qnum">問'+(idx+1)+'</span></div>';
+h+='<div class="qtext">'+esc(p.q)+'</div>';
+
+if(p.type==='input'){
+h+='<div class="ansrow"><input type="text" id="ans'+idx+'" placeholder="答えを入力" autocomplete="off" inputmode="text"><span class="unit">例：5 ／ x=5 ／ 3/4 など、どの書き方でもOK</span></div>';
+}
+if(p.type==='blanks'){
+p.blanks.forEach(function(b,bi){
+h+='<div class="blankrow"><label for="blank'+idx+'_'+bi+'">'+esc(b.label)+'</label><input type="text" id="blank'+idx+'_'+bi+'" autocomplete="off"></div>';
+});
+}
+if(p.type==='order'){
+var letters='ABCDEFGH';
+p.displayOrder.forEach(function(si,di){
+h+='<div class="orderitem"><b>'+letters[di]+'.</b> '+esc(p.steps[si])+'</div>';
+});
+h+='<div class="ansrow"><input type="text" id="ans'+idx+'" placeholder="正しい順番の記号（例：BADC）" autocomplete="off" style="text-transform:uppercase"></div>';
+}
+if(p.type==='tap'){
+var t=p.tap;
+h+='<div class="tapbox"><svg id="tap'+idx+'" viewBox="0 0 300 140" role="img" aria-label="タップして答える図">';
+if(t.extra==='circle') h+='<ellipse cx="150" cy="70" rx="100" ry="62" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+h+='<line x1="'+t.ax+'" y1="'+t.ay+'" x2="'+t.bx+'" y2="'+t.by+'" stroke="var(--ink)" stroke-width="2.5"/>';
+h+='<circle cx="'+t.ax+'" cy="'+t.ay+'" r="4" fill="var(--ink)"/><circle cx="'+t.bx+'" cy="'+t.by+'" r="4" fill="var(--ink)"/>';
+h+='<text x="'+(t.ax-4)+'" y="'+(t.ay-12)+'" font-size="15" fill="var(--ink)">'+t.labelA+'</text>';
+h+='<text x="'+(t.bx-4)+'" y="'+(t.by-12)+'" font-size="15" fill="var(--ink)">'+t.labelB+'</text>';
+h+='<g id="tapMark'+idx+'"></g></svg></div>';
+h+='<p class="note" id="tapNote'+idx+'">図をタップ／クリックすると赤い点が付きます。何度でも打ち直せます。</p>';
+}
+if(p.type==='free'){
+h+='<label class="flabel" for="free'+idx+'">あなたの証明・解答（テキストで書く場合）</label>';
+h+='<textarea id="free'+idx+'" placeholder="ここに証明や考え方を書く（手書きメモ欄に描いてもOK）"></textarea>';
+h+='<div class="warnbox">この問題は自動採点をしません。下のチェックリストで自己採点するか、「AIに採点してもらう」を使ってください。模範解答は採点後に表示されます。</div>';
+// 自己採点チェックリスト
+h+='<div><b style="font-size:14.5px">自己採点チェックリスト（1つ '+Math.round(p.points/p.rubric.length*10)/10+'点ずつ目安・部分点）</b><ul class="checklist">';
+p.rubric.forEach(function(r,ri){
+h+='<li><label><input type="checkbox" id="chk'+idx+'_'+ri+'"> '+esc(r)+'</label></li>';
+});
+h+='</ul></div>';
+// AI採点（標準：キー不要）
+h+='<div class="warnbox" style="background:var(--surface2)"><b>AIに採点してもらう（キー不要・標準の方法）</b><br>'
++'①「採点用プロンプトをコピー」→ ②「問題画像をダウンロード／共有」（手書きメモも入ります）→ ③ Gemini・ChatGPT・Claude など、普段使っているAIアプリに貼って送る → ④ AIが出した得点を下に入力。<br>'
++'<div class="row" style="margin-top:8px"><button class="btn btn-sub btn-sm" data-act="copyPrompt" data-idx="'+idx+'">採点用プロンプトをコピー</button>'
++'<button class="btn btn-sub btn-sm" data-act="dlAiImage" data-idx="'+idx+'">問題画像をダウンロード</button>'
++'<button class="btn btn-sub btn-sm" data-act="shareAiImage" data-idx="'+idx+'">問題画像を共有</button></div>'
++'<div class="ansrow" style="margin-top:8px"><label for="aiscore'+idx+'" style="font-size:14px">AIが出した得点：</label><input type="text" id="aiscore'+idx+'" inputmode="decimal" placeholder="例：8" style="max-width:100px;flex:none"><span class="unit">/ '+p.points+'点</span><button class="btn btn-teal btn-sm" data-act="applyAiScore" data-idx="'+idx+'">スコアに反映</button></div>'
++'<div class="row" style="margin-top:6px"><button class="btn btn-sub btn-sm" data-act="apiGrade" data-idx="'+idx+'">AI採点（プロキシ／API・上級者向け）</button><span class="note" id="apiNote'+idx+'"></span></div>'
++'<div class="aifeedback" id="aifb'+idx+'"></div></div>';
+}
+
+// 手書きメモ
+h+='<details class="memo" '+(p.type==='free'&&p.freeKind==='const'?'open':'')+'><summary>✎ 手書きメモ（計算・作図用）</summary>'
++'<div class="memowrap"><canvas class="memo" id="memo'+idx+'" width="800" height="380"></canvas>'
++(p.overlay?'<svg class="overlay-svg" id="overlay'+idx+'" viewBox="0 0 300 190" preserveAspectRatio="none">'+p.overlay+'</svg>':'')
++'</div><div class="row" style="margin-top:8px">'
++'<button class="btn btn-sub btn-sm" data-act="clearMemo" data-idx="'+idx+'">メモを消す</button>'
++(p.overlay?'<button class="btn btn-sub btn-sm" data-act="toggleOverlay" data-idx="'+idx+'">模範図を重ねる／外す</button>':'')
++'</div></details>';
+
+// 共有
+h+='<details class="sharebox"><summary>この問題を共有する（画像・X・コピー）</summary>'
++'<div class="shareopts">'
++'<label><input type="checkbox" id="shAns'+idx+'"> 答え・解説を画像に入れる</label>'
++'<label><input type="checkbox" id="shMemo'+idx+'" checked> 手書きメモを画像に入れる</label>'
++'</div>'
++'<div class="row">'
++'<button class="btn btn-sub btn-sm" data-act="dlImage" data-idx="'+idx+'">画像をダウンロード（PNG）</button>'
++'<button class="btn btn-sub btn-sm" data-act="shareImage" data-idx="'+idx+'">画像を共有</button>'
++'<button class="btn btn-sub btn-sm" data-act="postX" data-idx="'+idx+'">Xにポスト</button>'
++'<button class="btn btn-sub btn-sm" data-act="copyText" data-idx="'+idx+'">問題文をコピー</button>'
++'</div>'
++'<p class="note">デフォルトでは答え・解説は画像に入りません（ネタバレ防止）。Xへの投稿はテキストのみのため、画像を付けたい場合はダウンロードした画像を添付してください。</p></details>';
+
+h+='<div class="row" style="margin-top:14px"><button class="btn btn-teal" data-act="gradeOne" data-idx="'+idx+'">この問題を採点</button><span class="note" id="srcNote'+idx+'"></span></div>';
+h+='<div class="verdict" id="verdict'+idx+'"></div>';
+h+='<div class="explain" id="exp'+idx+'"></div>';
+card.innerHTML=h;
+box.appendChild(card);
+initMemo(idx);
+if(p.type==='tap') initTap(idx);
+});
+}
+
+function initTap(idx){
+var svg=document.getElementById('tap'+idx); var p=problems[idx];
+p.tapAnswer=null;
+svg.addEventListener('click',function(ev){
+var pt=svg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY;
+var loc=pt.matrixTransform(svg.getScreenCTM().inverse());
+p.tapAnswer={x:loc.x,y:loc.y};
+document.getElementById('tapMark'+idx).innerHTML='<circle cx="'+loc.x+'" cy="'+loc.y+'" r="7" fill="var(--accent)" opacity="0.85"/>';
+});
+}
+
+function initMemo(idx){
+var cv=document.getElementById('memo'+idx); if(!cv)return;
+var ctx=cv.getContext('2d'); var drawing=false,last=null;
+var dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+ctx.lineWidth=3; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle=dark?'#ece9e0':'#26221a';
+function pos(ev){ var r=cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*cv.width/r.width, y:(ev.clientY-r.top)*cv.height/r.height};}
+cv.addEventListener('pointerdown',function(ev){ drawing=true; last=pos(ev); cv.setPointerCapture(ev.pointerId);});
+cv.addEventListener('pointermove',function(ev){ if(!drawing)return; var p=pos(ev); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; memoState[idx]={has:true};});
+cv.addEventListener('pointerup',function(){ drawing=false;});
+cv.addEventListener('pointercancel',function(){ drawing=false;});
+}
+
+/* ============ 採点 ============ */
+function setVerdict(idx, earned, points, source){
+var p=problems[idx]; p.earned=earned; p.graded=true; p.source=source||p.source||'';
+var v=document.getElementById('verdict'+idx); v.style.display='block';
+var card=document.getElementById('card'+idx);
+card.classList.remove('graded-ok','graded-ng');
+if(earned>=points){ v.textContent='◎ 正解！ '+earned+' / '+points+'点'; v.className='verdict ok'; card.classList.add('graded-ok');}
+else if(earned>0){ v.textContent='△ 部分点 '+earned+' / '+points+'点'; v.className='verdict part';}
+else { v.textContent='✕ 不正解（0 / '+points+'点）'; v.className='verdict ng'; card.classList.add('graded-ng');}
+var ex=document.getElementById('exp'+idx); ex.style.display='block';
+var ansLine='';
+if(p.type==='input') ansLine='正解： '+(p.answerDisp||p.accept[0])+'\n';
+if(p.type==='blanks') ansLine='正解： '+p.blanks.map(function(b){return b.disp;}).join(' ／ ')+'\n';
+ex.innerHTML='<span class="ans">'+esc(ansLine)+'</span>'+esc(p.exp);
+document.getElementById('srcNote'+idx).textContent=p.source?('採点方法：'+p.source):'';
+updateScore();
+}
+function gradeOne(idx){
+var p=problems[idx];
+if(p.type==='input'){
+var val=document.getElementById('ans'+idx).value;
+if(p.subType==='order'){}
+setVerdict(idx, gradeValue(val,p)?p.points:0, p.points, '自動採点');
+} else if(p.type==='order'){
+var raw=document.getElementById('ans'+idx).value||'';
+var letters='ABCDEFGH';
+var seq=[]; var norm=raw.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'');
+for(var i=0;i<norm.length;i++){
+var ch=norm[i];
+if(/[A-Z]/.test(ch)){ var di=letters.indexOf(ch); if(di>=0&&di<p.displayOrder.length) seq.push(p.displayOrder[di]);}
+else if(/[1-9]/.test(ch)){ var n=parseInt(ch,10)-1; if(n>=0&&n<p.displayOrder.length) seq.push(p.displayOrder[n]);}
+}
+var ok = seq.length===p.correctOrder.length && seq.every(function(v,i){return v===p.correctOrder[i];});
+setVerdict(idx, ok?p.points:0, p.points, '自動採点（並び替え）');
+} else if(p.type==='blanks'){
+var got=0;
+p.blanks.forEach(function(b,bi){ if(gradeBlank(document.getElementById('blank'+idx+'_'+bi).value,b)) got++;});
+var earned=Math.round(p.points*got/p.blanks.length*10)/10;
+setVerdict(idx, earned, p.points, '自動採点（穴埋め '+got+'/'+p.blanks.length+'）');
+} else if(p.type==='tap'){
+if(!p.tapAnswer){ toast('まず図をタップして点を打ってください'); return;}
+var dx=p.tapAnswer.x-p.tap.cx, dy=p.tapAnswer.y-p.tap.cy;
+var dist=Math.sqrt(dx*dx+dy*dy);
+setVerdict(idx, dist<=p.tap.tol?p.points:0, p.points, '自動採点（位置指定）');
+} else if(p.type==='free'){
+if(p.source && p.source.indexOf('AI')===0 && p.earned!=null){ setVerdict(idx,p.earned,p.points,p.source); return;}
+var checked=0;
+p.rubric.forEach(function(r,ri){ if(document.getElementById('chk'+idx+'_'+ri).checked) checked++;});
+var e2=Math.round(p.points*checked/p.rubric.length*10)/10;
+setVerdict(idx, e2, p.points, '自己採点（チェックリスト '+checked+'/'+p.rubric.length+'）');
+}
+}
+function updateScore(){
+var earned=0, full=0, gradedMax=0;
+problems.forEach(function(p){ if(p.graded){ earned+=p.earned; gradedMax+=p.points; if(p.earned>=p.points) full++;}});
+document.getElementById('sbScore').textContent=Math.round(earned*10)/10;
+document.getElementById('sbCorrect').textContent=full;
+document.getElementById('sbRate').textContent=gradedMax?Math.round(earned/gradedMax*100)+'%':'—';
+var allGraded=problems.length>0 && problems.every(function(p){return p.graded;});
+if(allGraded){
+var max=problems.reduce(function(s,p){return s+p.points;},0);
+var fb=document.getElementById('finalBox'); fb.style.display='block';
+document.getElementById('finalScore').textContent=(Math.round(earned*10)/10)+' / '+max+'点（'+Math.round(earned/max*100)+'%）';
+document.getElementById('finalMsg').textContent= earned/max>=0.9?'かなり仕上がっている。この調子で別の問題でも確認しよう。': earned/max>=0.6?'基礎はできている。不正解の解説を読んで、同じ単元をもう1セット解こう。':'まずは解説で考え方を確認。分野別モードでこの単元だけを繰り返すのがおすすめ。';
+clearInterval(timerId);
+}
+}
+
+/* ============ 共有：画像生成 ============ */
+function wrapLines(ctx,text,maxW){
+var out=[]; String(text).split('\n').forEach(function(para){
+var line='';
+for(var i=0;i<para.length;i++){ var ch=para[i];
+if(ctx.measureText(line+ch).width>maxW && line){ out.push(line); line=ch;} else line+=ch;}
+out.push(line);
+}); return out;
+}
+function buildShareCanvas(idx, opts){
+var p=problems[idx];
+var W=1080, pad=64, maxW=W-pad*2;
+var cv=document.createElement('canvas'); var ctx=cv.getContext('2d');
+ctx.font='34px sans-serif';
+var qLines=wrapLines(ctx,'問'+(idx+1)+'　'+p.q,maxW);
+var extraLines=[];
+if(opts.withAnswer){ ctx.font='30px sans-serif'; extraLines=wrapLines(ctx,'\n'+(p.type==='blanks'?('正解：'+p.blanks.map(function(b){return b.disp;}).join(' / ')+'\n'):'')+p.exp,maxW);}
+var memoCv=document.getElementById('memo'+idx);
+var memoH=(opts.withMemo&&memoState[idx]&&memoState[idx].has)?300:0;
+var H=70+44+ qLines.length*50 + 30 + memoH + (extraLines.length? extraLines.length*44+30:0) + 70;
+cv.width=W; cv.height=H;
+ctx.fillStyle='#fffdf8'; ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#c0391b'; ctx.fillRect(0,0,W,70);
+ctx.fillStyle='#ffffff'; ctx.font='bold 30px sans-serif'; ctx.fillText('高校受験 数学問題集',pad,46);
+ctx.fillStyle='#6b6659'; ctx.font='26px sans-serif';
+ctx.fillText('中'+p.grade+' ｜ '+p.catName+' ｜ '+p.unit+' ｜ '+p.points+'点',pad,118);
+ctx.fillStyle='#1c1a15'; ctx.font='34px sans-serif';
+var y=118+58;
+qLines.forEach(function(l){ ctx.fillText(l,pad,y); y+=50;});
+y+=10;
+if(memoH){
+ctx.strokeStyle='#bbb'; ctx.strokeRect(pad,y,maxW,memoH);
+ctx.drawImage(memoCv,pad,y,maxW,memoH);
+y+=memoH+26;
+}
+if(extraLines.length){
+ctx.font='30px sans-serif'; ctx.fillStyle='#1c1a15';
+extraLines.forEach(function(l){ ctx.fillText(l,pad,y); y+=44;});
+}
+ctx.fillStyle='#6b6659'; ctx.font='22px sans-serif';
+ctx.fillText('※ ランダム生成問題（開くたびに新しい問題が出ます）',pad,H-28);
+return cv;
+}
+function shareText(idx,withAns){
+var p=problems[idx];
+var t='中'+p.grade+'｜'+p.catName+'｜'+p.unit+'\n'+p.q;
+if(withAns) t+='\n\n答え・解説：\n'+p.exp;
+t+='\n#高校受験 #数学';
+return t;
+}
+function downloadCanvas(cv,name){
+cv.toBlob(function(blob){
+var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+document.body.appendChild(a); a.click(); a.remove();
+setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+},'image/png');
+}
+function shareOpts(idx){
+return { withAnswer: document.getElementById('shAns'+idx).checked, withMemo: document.getElementById('shMemo'+idx).checked};
+}
+
+/* ============ AI採点：キー不要フロー ============ */
+function buildGradingPrompt(idx){
+var p=problems[idx];
+var userText=(document.getElementById('free'+idx)||{}).value||'';
+var t='あなたは中学校数学の採点者です。次の問題について、生徒の解答を採点してください。\n\n'
++'中'+p.grade+'／'+p.catName+'／'+p.unit+'\n'
++'\n'+p.q+'\n\n'
++'\n'+(p.model||p.exp)+'\n\n'
++'\n'+p.rubric.map(function(r,i){return (i+1)+'. '+r;}).join('\n')+'\n\n'
++''+p.points+'点満点\n\n'
++'\n'+(userText||'（テキスト入力なし。添付画像の手書きメモを見て採点してください）')+'\n\n'
++'\n得点：X / '+p.points+'点\n減点理由：…\n改善点：…\nの形で、簡潔に答えてください。';
+return t;
+}
+function copyToClipboard(text,msg){
+if(navigator.clipboard&&navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(function(){toast(msg);},function(){fallbackCopy(text,msg);});
+} else fallbackCopy(text,msg);
+}
+function fallbackCopy(text,msg){
+var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand('copy'); toast(msg);}catch(e){ toast('コピーできませんでした');}
+ta.remove();
+}
+
+/* ============ AI採点：API（上級者向け） ============ */
+function extractScore(text,max){
+var m=String(text).match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+if(m){ var s=parseFloat(m[1]); return Math.max(0,Math.min(max,s));}
+var m2=String(text).match(/得点[:：]?\s*(\d+(?:\.\d+)?)/);
+if(m2) return Math.max(0,Math.min(max,parseFloat(m2[1])));
+return null;
+}
+function apiGrade(idx){
+var p=problems[idx];
+var key=document.getElementById('aiKey').value.trim();
+var proxy=document.getElementById('aiProxy').value.trim();
+var note=document.getElementById('apiNote'+idx);
+if(!navigator.onLine){ note.textContent='オフラインのためAI採点は使えません。自己採点を使ってください。'; return;}
+if(!proxy && !key){ note.textContent='プロキシURLもキーも未設定です。キー不要の方法（プロンプトのコピー＋画像送信）を使ってください。'; return;}
+note.textContent='AI採点中…';
+var prompt=buildGradingPrompt(idx);
+var memoCv=document.getElementById('memo'+idx);
+var imgData=(memoState[idx]&&memoState[idx].has)?memoCv.toDataURL('image/png'):null;
+var prov=document.getElementById('aiProv').value;
+var model=document.getElementById('aiModel').value.trim()||'gemini-2.0-flash';
+var fb=document.getElementById('aifb'+idx);
+function done(text,srcLabel){
+fb.style.display='block'; fb.textContent='AI採点結果（目安）\n'+text;
+var sc=extractScore(text,p.points);
+if(sc!=null){ setVerdict(idx,sc,p.points,srcLabel); note.textContent='スコアに反映しました。';}
+else note.textContent='得点を読み取れませんでした。結果を見て手入力欄から反映してください。';
+}
+function fail(msg){ note.textContent='AI採点に失敗：'+msg+'（自己採点に切り替えてください）';}
+if(proxy){
+/* 推奨方式：キーはサーバー側プロキシが保持し、ページにはキーを置かない */
+fetch(proxy,{
+method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({provider:prov,model:model,prompt:prompt,image:imgData,problem:p.q,maxScore:p.points})
+}).then(function(r){return r.json();}).then(function(j){
+var txt=(j&&(j.text||j.feedback||j.result||(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)))||'';
+if(typeof j.score==='number'){ done((txt?txt+'\n':'')+'得点：'+j.score+' / '+p.points+'点','AI採点（プロキシ）'); }
+else if(txt) done(txt,'AI採点（プロキシ）');
+else fail((j&&j.error)||'プロキシの応答が空でした');
+}).catch(function(e){ fail(e.message);});
+return;
+}
+if(prov==='gemini'){
+var parts=[{text:prompt}];
+if(imgData) parts.push({inline_data:{mime_type:'image/png',data:imgData.split(',')[1]}});
+fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
+method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+body:JSON.stringify({contents:[{parts:parts}]})
+}).then(function(r){return r.json();}).then(function(j){
+var txt=j&&j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts?j.candidates[0].content.parts.map(function(x){return x.text||'';}).join(''):'';
+if(txt) done(txt,'AI採点（API）'); else fail((j&&j.error&&j.error.message)||'応答が空でした');
+}).catch(function(e){ fail(e.message);});
+} else {
+var content=[{type:'text',text:prompt}];
+if(imgData) content.push({type:'image_url',image_url:{url:imgData}});
+fetch('https://openrouter.ai/api/v1/chat/completions',{
+method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+body:JSON.stringify({model:model,messages:[{role:'user',content:content}]})
+}).then(function(r){return r.json();}).then(function(j){
+var txt=j&&j.choices&&j.choices[0]&&j.choices[0].message?j.choices[0].message.content:'';
+if(txt) done(txt,'AI採点（API）'); else fail((j&&j.error&&j.error.message)||'応答が空でした');
+}).catch(function(e){ fail(e.message);});
+}
+}
+
+/* ============ イベント ============ */
+document.getElementById('quiz').addEventListener('click',function(ev){
+var btn=ev.target.closest('[data-act]'); if(!btn)return;
+var act=btn.getAttribute('data-act'); var idx=parseInt(btn.getAttribute('data-idx'),10);
+var p=problems[idx];
+if(act==='gradeOne') gradeOne(idx);
+else if(act==='clearMemo'){
+var cv=document.getElementById('memo'+idx); var ctx=cv.getContext('2d');
+ctx.clearRect(0,0,cv.width,cv.height); memoState[idx]={has:false}; toast('メモを消しました');
+}
+else if(act==='toggleOverlay'){ var ov=document.getElementById('overlay'+idx); ov.style.display=(ov.style.display==='block'?'none':'block');}
+else if(act==='dlImage'){ downloadCanvas(buildShareCanvas(idx,shareOpts(idx)),'math-q'+(idx+1)+'.png'); toast('画像をダウンロードしました');}
+else if(act==='dlAiImage'){ downloadCanvas(buildShareCanvas(idx,{withAnswer:false,withMemo:true}),'math-ai-grade-q'+(idx+1)+'.png'); toast('AI採点用の画像をダウンロードしました');}
+else if(act==='shareImage'||act==='shareAiImage'){
+var o= act==='shareAiImage'?{withAnswer:false,withMemo:true}:shareOpts(idx);
+var cv2=buildShareCanvas(idx,o);
+cv2.toBlob(function(blob){
+var file=new File([blob],'math-q'+(idx+1)+'.png',{type:'image/png'});
+if(navigator.canShare&&navigator.canShare({files:[file]})){
+navigator.share({files:[file],text:shareText(idx,o.withAnswer)}).catch(function(){});
+} else if(navigator.share){
+navigator.share({text:shareText(idx,o.withAnswer)}).catch(function(){});
+} else { downloadCanvas(cv2,'math-q'+(idx+1)+'.png'); toast('この端末では共有シートが使えないため、画像をダウンロードしました');}
+},'image/png');
+}
+else if(act==='postX'){
+var o2=shareOpts(idx);
+var url='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText(idx,o2.withAnswer));
+window.open(url,'_blank','noopener');
+}
+else if(act==='copyText'){ copyToClipboard(shareText(idx,shareOpts(idx).withAnswer),'問題文をコピーしました');}
+else if(act==='copyPrompt'){ copyToClipboard(buildGradingPrompt(idx),'採点用プロンプトをコピーしました。AIアプリに貼って、画像も一緒に送ってください');}
+else if(act==='applyAiScore'){
+var v=parseFloat(document.getElementById('aiscore'+idx).value);
+if(isNaN(v)){ toast('AIが出した得点を数字で入力してください'); return;}
+v=Math.max(0,Math.min(p.points,v));
+setVerdict(idx,v,p.points,'AI採点（手入力で反映）');
+toast('AI採点の得点をスコアに反映しました');
+}
+else if(act==='apiGrade'){ apiGrade(idx);}
+});
+document.getElementById('gradeChips').addEventListener('click',function(ev){
+var b=ev.target.closest('[data-grade]'); if(!b)return;
+selectedGrade=b.getAttribute('data-grade');
+var chips=document.querySelectorAll('#gradeChips.chip');
+chips.forEach(function(c){ c.setAttribute('aria-pressed', c===b?'true':'false');});
+});
+document.getElementById('startBtn').addEventListener('click',generateSet);
+document.getElementById('regenBtn').addEventListener('click',generateSet);
+document.getElementById('againBtn').addEventListener('click',generateSet);
+document.getElementById('gradeAllBtn').addEventListener('click',function(){
+problems.forEach(function(p,idx){ if(!(p.type==='free'&&p.source&&p.source.indexOf('AI')===0)) gradeOne(idx);});
+});
+document.getElementById('aiProv').addEventListener('change',function(){
+document.getElementById('aiModel').value = this.value==='gemini'? 'gemini-2.0-flash': 'openai/gpt-4o-mini';
+});
+function netUpdate(){
+var on=navigator.onLine;
+document.getElementById('netDot').className='statusdot'+(on?' on':'');
+document.getElementById('netLabel').textContent= on?'オンライン：AIアプリへの送信・API採点が使えます':'オフライン：穴埋め・並び替え・タップ位置指定の自動採点と、自己採点が使えます';
+}
+window.addEventListener('online',netUpdate); window.addEventListener('offline',netUpdate);
+netUpdate();
+generateSet();
+</script>
+</body>
+</html>
